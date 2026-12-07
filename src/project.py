@@ -1,68 +1,73 @@
 import pygame
 import pygame_gui
 
-
-from pygame_gui.elements import UIButton
 from pygame_gui.windows import UIColourPickerDialog
 
+class ext_color_picker():
+
+    def __init__(self, ui_manager: pygame_gui.UIManager):
+        self.manager = ui_manager
+        self.dialog = None
+        self.selected_color = pygame.Color("#000000")
+
+    def open(self, initial_color= None):
+        if self.dialog is not None:
+              return
+
+        start_color = initial_color if initial_color else self.selected_color
+        self.dialog = UIColourPickerDialog(
+                    rect=pygame.Rect(150, 100, 420, 400),
+                    window_title="Pick Colour",
+                    manager=self.manager,
+                    initial_colour= start_color,
+                    )
+
+    def handle_event(self, event: pygame.event.Event):
+        if event.type == pygame_gui.UI_COLOUR_PICKER_COLOUR_PICKED:
+            if event.ui_element == self.dialog:
+                self.selected_color = event.colour
+                self.dialog = None
+
+        elif event.type == pygame_gui.UI_WINDOW_CLOSE:
+            if event.ui_element == self.dialog:
+                self.dialog = None
 
 def main():
     pygame.init()
-
-    pygame.display.set_caption("Complementary Color Picker")
     screen = pygame.display.set_mode((800, 600))
-
-    ui_manager = pygame_gui.UIManager((800, 600))
-    window_surface = pygame.Surface((800, 600))
-    window_surface.fill("#3a3b3c")
-    
-    # Button to open the color picker
-    colour_picker_button = UIButton(relative_rect=pygame.Rect(-475, -60, 150, 30),
-                        text="Pick Colour",
-                        manager=ui_manager,
-                        anchors={'left': 'right',
-                                'right': 'right',
-                                'top': 'bottom',
-                                'bottom': 'bottom'})
-
-    colour_picker = None
-    current_colour = pygame.Color("#000000")
-    picked_colour_surface = pygame.Surface((400, 400))
-    picked_colour_surface.fill(current_colour)
-
+    pygame.display.set_caption("Complementary Color Picker")
     clock = pygame.time.Clock()
+    manager = pygame_gui.UIManager((800, 600))
+
+    color_picker = ext_color_picker(manager)
+
+    open_btn = pygame_gui.elements.UIButton(
+        relative_rect=pygame.Rect((20, 20), (140, 40)),
+        text="choose Color..",
+        manager = manager,
+    )
 
     running = True
     while running:
-        time_delta = clock.tick(60) / 1000
+        dt = clock.tick(60) / 1000
 
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                pygame.quit()
-            if event.type == pygame_gui.UI_BUTTON_PRESSED and event.ui_element == colour_picker_button:
-                    colour_picker = UIColourPickerDialog(pygame.Rect(160, 50, 420, 400),
-                                                ui_manager,
-                                                window_title="Change Colour..",
-                                                initial_colour=current_colour)
-                    colour_picker_button.disable()
-            if event.type == pygame_gui.UI_COLOUR_PICKER_COLOUR_PICKED:
-                current_colour = event.colour
-                picked_colour_surface.fill(current_colour)
-                print("Picked colour:", current_colour)
-            if event.type == pygame_gui.UI_WINDOW_CLOSE:
-                colour_picker_button.enable()
-                colour_picker = None
-            ui_manager.process_events(event)
+                running = False
+            if event.type == pygame_gui.UI_BUTTON_PRESSED:
+                if event.ui_element == open_btn:
+                    color_picker.open()
 
-        ui_manager.update(time_delta)
-        
-        screen.blit(window_surface, (0, 0))
-        screen.blit(picked_colour_surface, (200, 100))
+            manager.process_events(event)
+            color_picker.handle_event(event)
 
+        manager.update(dt)
 
-        ui_manager.draw_ui(screen)
-
+        screen.fill(color_picker.selected_color)
+        manager.draw_ui(screen)
         pygame.display.update()
+
+    pygame.quit()
 
 
 if __name__ == "__main__":
