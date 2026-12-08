@@ -1,15 +1,21 @@
 import pygame
 import pygame_gui
+import colorsys
 
 from pygame_gui.windows import UIColourPickerDialog
 
 class ext_color_picker():
 
+    
+
+
+
     def __init__(self, ui_manager: pygame_gui.UIManager):
         self.manager = ui_manager
         self.dialog = None
-        self.selected_color = pygame.Color("#000000")
-
+        self.selected_color = pygame.Color(0, 0, 0)
+        self.background_color = pygame.Color(0, 0, 0)
+        
     def open(self, initial_color= None):
         if self.dialog is not None:
               return
@@ -25,7 +31,7 @@ class ext_color_picker():
     def handle_event(self, event: pygame.event.Event):
         if event.type == pygame_gui.UI_COLOUR_PICKER_COLOUR_PICKED:
             if event.ui_element == self.dialog:
-                self.selected_color = event.colour
+                self.selected_color = event.color
                 self.dialog = None
 
         elif event.type == pygame_gui.UI_WINDOW_CLOSE:
@@ -42,11 +48,11 @@ def main():
     color_picker = ext_color_picker(manager)
 
     open_btn = pygame_gui.elements.UIButton(
-        relative_rect=pygame.Rect((20, 20), (140, 40)),
+        relative_rect=pygame.Rect((325, 540), (145, 40)),
         text="choose Color..",
         manager = manager,
-    )
-
+    )   
+    
     running = True
     while running:
         dt = clock.tick(60) / 1000
@@ -60,15 +66,15 @@ def main():
 
             manager.process_events(event)
             color_picker.handle_event(event)
-
         manager.update(dt)
 
         screen.fill(color_picker.selected_color)
         manager.draw_ui(screen)
         pygame.display.update()
-
+    
     pygame.quit()
 
 
 if __name__ == "__main__":
     main()
+    
