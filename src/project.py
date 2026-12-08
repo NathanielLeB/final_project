@@ -6,15 +6,11 @@ from pygame_gui.windows import UIColourPickerDialog
 
 class ext_color_picker():
 
-    
-
-
-
     def __init__(self, ui_manager: pygame_gui.UIManager):
         self.manager = ui_manager
         self.dialog = None
         self.selected_color = pygame.Color(0, 0, 0)
-        self.background_color = pygame.Color(0, 0, 0)
+        self.background_color = pygame.Color(255, 255, 255)
         
     def open(self, initial_color= None):
         if self.dialog is not None:
@@ -31,7 +27,7 @@ class ext_color_picker():
     def handle_event(self, event: pygame.event.Event):
         if event.type == pygame_gui.UI_COLOUR_PICKER_COLOUR_PICKED:
             if event.ui_element == self.dialog:
-                self.selected_color = event.color
+                self.selected_color = event.colour
                 self.dialog = None
 
         elif event.type == pygame_gui.UI_WINDOW_CLOSE:
@@ -51,7 +47,7 @@ def main():
         relative_rect=pygame.Rect((325, 540), (145, 40)),
         text="choose Color..",
         manager = manager,
-    )   
+    )
     
     running = True
     while running:
